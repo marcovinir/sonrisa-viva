@@ -13,6 +13,14 @@ export function diaRelativo(inicio: string, ahora: Date = new Date()): string {
   return mayuscula(nombre);
 }
 
+/** El día dentro de una frase: «hoy», «mañana» o «el lunes 7». */
+export function diaEnFrase(inicio: string, ahora: Date = new Date()): string {
+  const dia = diaRelativo(inicio, ahora);
+  if (dia.startsWith("Hoy")) return "hoy";
+  if (dia.startsWith("Mañana")) return "mañana";
+  return `el ${dia.charAt(0).toLowerCase()}${dia.slice(1)}`;
+}
+
 /** Enlace que abre la reserva directo en «Tus datos» con esa hora y cualquier especialista. */
 export function enlaceHora(servicioId: number, inicio: string): string {
   const params = new URLSearchParams({
