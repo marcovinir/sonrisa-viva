@@ -7,7 +7,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
-from apps.citas.models import Cita, Paciente
+from apps.citas.models import Cita, EstadoCita, Paciente
 from apps.clinica.models import (
     Bloqueo,
     CategoriaServicio,
@@ -128,8 +128,8 @@ class Command(BaseCommand):
         return Paciente.objects.bulk_create(pacientes)
 
     def _citas(self, rng: random.Random, dentistas: list[Dentista], pacientes: list[Paciente]):
-        """Coloca citas al azar dentro de los horarios, sin traslapes, en los últimos 180 días."""
-        zona = timezone.get_current_timezone()
+        """Citas al azar dentro de los horarios y sin traslapes: el historial de los últimos
+        180 días (para los reportes) y las próximas dos semanas confirmadas (para la agenda)."""
         hoy = timezone.localdate()
         horarios = {
             d.pk: [(h.dia_semana, h.hora_inicio, h.hora_fin) for h in d.horarios.all()]
@@ -139,40 +139,50 @@ class Command(BaseCommand):
         ocupado: dict[tuple, list[tuple[datetime, datetime]]] = {}
         estados, pesos = zip(*s.PESOS_ESTADO.items(), strict=True)
         citas = []
-        intentos = 0
-        while len(citas) < s.TOTAL_CITAS and intentos < 20000:
-            intentos += 1
-            dentista = rng.choice(dentistas)
-            fecha = hoy - timedelta(days=rng.randint(1, s.DIAS_HACIA_ATRAS))
-            bloques = [b for b in horarios[dentista.pk] if b[0] == fecha.weekday()]
-            if not bloques:
-                continue
-            _, h_ini, h_fin = rng.choice(bloques)
-            servicio = rng.choice(servicios[dentista.pk])
-            duracion = timedelta(minutes=servicio.duracion_min)
-            inicio_bloque = datetime.combine(fecha, h_ini, tzinfo=zona)
-            fin_bloque = datetime.combine(fecha, h_fin, tzinfo=zona)
-            pasos = int((fin_bloque - duracion - inicio_bloque) / PASO)
-            if pasos < 0:
-                continue
-            inicio = inicio_bloque + PASO * rng.randint(0, pasos)
-            fin = inicio + duracion
-            clave = (dentista.pk, fecha)
-            if any(inicio < f and i < fin for i, f in ocupado.get(clave, [])):
-                continue
-            ocupado.setdefault(clave, []).append((inicio, fin))
-            token = f"semilla-{len(citas)}-{rng.random()}"
-            citas.append(
-                Cita(
-                    paciente=rng.choice(pacientes),
-                    dentista=dentista,
-                    servicio=servicio,
-                    inicio=inicio,
-                    fin=fin,
-                    precio_colones=servicio.precio_colones,
-                    estado=rng.choices(estados, weights=pesos)[0],
-                    token_gestion_hash=hashlib.sha256(token.encode()).hexdigest(),
+
+        def colocar(cantidad: int, fechas: list, estado) -> None:
+            puestas, intentos = 0, 0
+            zona = timezone.get_current_timezone()
+            while puestas < cantidad and intentos < 20000:
+                intentos += 1
+                dentista = rng.choice(dentistas)
+                fecha = rng.choice(fechas)
+                bloques = [b for b in horarios[dentista.pk] if b[0] == fecha.weekday()]
+                if not bloques:
+                    continue
+                _, h_ini, h_fin = rng.choice(bloques)
+                servicio = rng.choice(servicios[dentista.pk])
+                duracion = timedelta(minutes=servicio.duracion_min)
+                inicio_bloque = datetime.combine(fecha, h_ini, tzinfo=zona)
+                fin_bloque = datetime.combine(fecha, h_fin, tzinfo=zona)
+                pasos = int((fin_bloque - duracion - inicio_bloque) / PASO)
+                if pasos < 0:
+                    continue
+                inicio = inicio_bloque + PASO * rng.randint(0, pasos)
+                fin = inicio + duracion
+                clave = (dentista.pk, fecha)
+                if any(inicio < f and i < fin for i, f in ocupado.get(clave, [])):
+                    continue
+                ocupado.setdefault(clave, []).append((inicio, fin))
+                token = f"semilla-{len(citas)}-{rng.random()}"
+                citas.append(
+                    Cita(
+                        paciente=rng.choice(pacientes),
+                        dentista=dentista,
+                        servicio=servicio,
+                        inicio=inicio,
+                        fin=fin,
+                        precio_colones=servicio.precio_colones,
+                        estado=estado(),
+                        token_gestion_hash=hashlib.sha256(token.encode()).hexdigest(),
+                    )
                 )
-            )
+                puestas += 1
+
+        pasado = [hoy - timedelta(days=n) for n in range(1, s.DIAS_HACIA_ATRAS + 1)]
+        colocar(s.TOTAL_CITAS, pasado, lambda: rng.choices(estados, weights=pesos)[0])
+        # Las de hoy que ya pasaron quedan «por marcar» en la agenda, como en la vida real.
+        proximas = [hoy + timedelta(days=n) for n in range(s.DIAS_HACIA_ADELANTE)]
+        colocar(s.CITAS_FUTURAS, proximas, lambda: EstadoCita.CONFIRMADA)
         Cita.objects.bulk_create(citas)
         return len(citas)
