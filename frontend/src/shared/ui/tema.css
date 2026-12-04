@@ -20,6 +20,9 @@
   --boton-fondo: var(--color-coral);
   --boton-texto: var(--color-noche);
   --boton-radio: 6px;
+  /* Esqueleto de carga visible sobre la crema de la tarjeta. */
+  --esqueleto-a: var(--color-linea);
+  --esqueleto-b: var(--color-arena-suave);
 
   background: var(--color-crema);
   color: var(--color-noche);
