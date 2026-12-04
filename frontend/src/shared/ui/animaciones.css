@@ -131,6 +131,10 @@
     animation: sv-up 0.7s var(--ease-sv) backwards;
     animation-delay: var(--retraso, 0ms);
   }
+  /* Cambio de contenido en el mismo lugar (testimonios): solo opacidad, 250 ms. */
+  .animar-fundido {
+    animation: sv-fundido 0.25s ease-out;
+  }
   .animar-in {
     animation: sv-in 0.45s var(--ease-sv) backwards;
     animation-delay: var(--retraso, 0ms);
@@ -169,7 +173,13 @@
     animation: sv-girar 1s linear infinite;
   }
   .esqueleto {
-    background: linear-gradient(90deg, #efe8db 0%, #f8f5ef 50%, #efe8db 100%);
+    /* Tonos por variable: el panel usa los de siempre; .tema-publico los ajusta a la crema. */
+    background: linear-gradient(
+      90deg,
+      var(--esqueleto-a, #efe8db) 0%,
+      var(--esqueleto-b, #f8f5ef) 50%,
+      var(--esqueleto-a, #efe8db) 100%
+    );
     background-size: 200% 100%;
     animation: sv-brillo 1.4s linear infinite;
   }
@@ -177,7 +187,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .esqueleto {
-    background: #efe8db;
+    background: var(--esqueleto-a, #efe8db);
   }
 }
 
@@ -187,5 +197,14 @@
   }
   to {
     stroke-dashoffset: 0;
+  }
+}
+
+@keyframes sv-fundido {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }

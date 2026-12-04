@@ -8,7 +8,7 @@ import time_machine
 from apps.citas.models import Cita, Paciente
 from apps.clinica.models import Bloqueo
 from apps.comun.pruebas import cliente_de
-from conftest import h
+from conftest import crear_dentista, h
 
 from .test_disponibilidad_api import con_horario
 
@@ -64,6 +64,31 @@ def test_corta_a_14_dias(dentista, servicio, domingo):
     for dia in (2, 9):
         Bloqueo.objects.create(dentista=dentista, inicio=h(8, dia=dia), fin=h(17, dia=dia))
     assert pedir(servicio.id).json()["horas"] == []
+
+
+def test_el_dia_14_entra(dentista, servicio, domingo):
+    # Hoy es el domingo 1: los 14 días van del 1 al 14. El sábado 14 (hoy + 13) entra.
+    con_horario(dentista, servicio, dia=5)
+    Bloqueo.objects.create(dentista=dentista, inicio=h(8, dia=7), fin=h(17, dia=7))
+    assert inicios(pedir(servicio.id))[0] == h(8, dia=14).isoformat()
+
+
+def test_el_dia_15_no_entra(dentista, servicio, domingo):
+    # Solo domingos: el 1 (hoy) y el 8 llenos; el domingo 15 (hoy + 14) ya no entra.
+    con_horario(dentista, servicio, dia=6)
+    for dia in (1, 8):
+        Bloqueo.objects.create(dentista=dentista, inicio=h(8, dia=dia), fin=h(17, dia=dia))
+    assert pedir(servicio.id).json()["horas"] == []
+
+
+def test_pocas_consultas_aunque_haya_muchos_dentistas(
+    servicio, domingo, django_assert_max_num_queries
+):
+    for n in range(5):
+        con_horario(crear_dentista(f"d{n}@x.test"), servicio)
+    # Servicio + 4 por tramo de 7 días (≤ 9 en el peor caso), sin importar cuántos dentistas.
+    with django_assert_max_num_queries(10):
+        assert pedir(servicio.id, cantidad=8).status_code == 200
 
 
 def test_respeta_anticipacion_minima(dentista, servicio):

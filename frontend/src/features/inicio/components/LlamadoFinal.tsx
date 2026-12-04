@@ -4,12 +4,14 @@ import { BotonEnlace } from "../../../shared/ui/Boton";
 import { Revelar } from "../../../shared/ui/Revelar";
 import { useProximasHoras } from "../api";
 import { diaEnFrase } from "../dias";
+import { useAhora } from "../useAhora";
 
 /** Cierre con la primera hora libre real (misma consulta que la tarjeta del hero: sin pedido extra). */
 export function LlamadoFinal() {
   const servicios = useServicios();
   const { data } = useProximasHoras(servicios.data?.[0]?.id ?? null);
   const primera = data?.[0];
+  const ahora = useAhora();
 
   return (
     <section aria-labelledby="llamado-t" className="sobre-noche bg-noche text-crema">
@@ -22,7 +24,7 @@ export function LlamadoFinal() {
           {primera ? (
             <>
               Hay una hora libre{" "}
-              <em className="text-coral-claro">{`${diaEnFrase(primera.inicio)} a las ${hora(primera.inicio)}`}</em>{" "}
+              <em className="text-coral-claro">{`${diaEnFrase(primera.inicio, ahora)} a las ${hora(primera.inicio)}`}</em>{" "}
               ¿Es tuya?
             </>
           ) : (

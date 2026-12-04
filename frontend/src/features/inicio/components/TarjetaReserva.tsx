@@ -4,6 +4,7 @@ import { useServicios } from "../../../shared/api/catalogo";
 import { colones, hora } from "../../../shared/lib/formato";
 import { useProximasHoras } from "../api";
 import { diaRelativo, enlaceHora, enlaceMasDias } from "../dias";
+import { useAhora } from "../useAhora";
 
 const FILA = "flex min-h-14 items-center justify-between gap-3 border-t border-linea px-1";
 const retraso = (ms: number) => ({ "--retraso": `${ms}ms` }) as CSSProperties;
@@ -13,8 +14,8 @@ function Esqueleto() {
     <>
       {[0, 1, 2, 3].map((i) => (
         <li key={i} className={FILA} aria-hidden="true">
-          <span className="esqueleto h-4 w-32 rounded bg-arena-suave" />
-          <span className="esqueleto h-5 w-24 rounded bg-arena-suave" />
+          <span className="esqueleto h-4 w-32 rounded" />
+          <span className="esqueleto h-5 w-24 rounded" />
         </li>
       ))}
     </>
@@ -27,6 +28,8 @@ export function TarjetaReserva() {
   const [elegido, setElegido] = useState<number | null>(null);
   const servicioId = elegido ?? servicios.data?.[0]?.id ?? null;
   const horas = useProximasHoras(servicioId);
+  // «Hoy» y «Mañana» cambian a medianoche aunque las horas sigan iguales.
+  const ahora = useAhora();
 
   const sinServicios = servicios.isSuccess && servicios.data.length === 0;
   const cargando = servicios.isPending || (servicioId !== null && horas.isPending);
@@ -62,7 +65,7 @@ export function TarjetaReserva() {
     );
   } else {
     contenido = horas.data.map((h, i) => {
-      const dia = diaRelativo(h.inicio);
+      const dia = diaRelativo(h.inicio, ahora);
       const [cuando, resto] = dia.split(" · ");
       return (
         <li key={h.inicio} className="animar-in" style={retraso(i * 60)}>

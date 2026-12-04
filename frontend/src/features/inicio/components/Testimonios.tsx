@@ -30,6 +30,26 @@ const TESTIMONIOS = [
   },
 ];
 
+/** Calificación de 5 estrellas (todas las reseñas de la demo son 5/5). */
+function Estrellas() {
+  return (
+    <span role="img" aria-label="Calificación: 5 de 5" className="flex gap-0.5 text-coral">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <svg
+          key={i}
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
 const BOTON =
   "flex size-12 items-center justify-center rounded-full border-[1.5px] border-piedra text-lg text-crema transition-colors hover:bg-crema/10";
 
@@ -48,12 +68,13 @@ export function Testimonios() {
             Lo que dicen nuestros pacientes
           </TituloSeccion>
           <div aria-live="polite" className="min-h-[260px] md:min-h-[300px]">
-            <figure key={i} className="animar-in m-0 mt-6">
+            <figure key={i} className="animar-fundido m-0 mt-6">
               <blockquote className="m-0 font-titulo text-[30px] leading-[1.2] italic md:text-[44px]">
                 {`«${t.texto}»`}
               </blockquote>
-              <figcaption className="mt-6 text-[15px] text-piedra">
-                {`${t.autor} · ${t.servicio} · 5 de 5`}
+              <figcaption className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-piedra">
+                {`${t.autor} · ${t.servicio}`}
+                <Estrellas />
               </figcaption>
             </figure>
           </div>

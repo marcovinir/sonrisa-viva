@@ -6,7 +6,7 @@ import { Marca } from "./Marca";
 
 const SUBRAYADO =
   "bg-[linear-gradient(#E9967A,#E9967A)] bg-no-repeat [background-position:0_100%] [background-size:0_1.5px] pb-1 " +
-  "transition-[background-size] duration-300 ease-(--ease-sv) hover:[background-size:100%_1.5px]";
+  "transition-[background-size] duration-300 ease-(--ease-sv) group-hover/enlace:[background-size:100%_1.5px]";
 
 function EstadoHorario({ className = "" }: { className?: string }) {
   const { abierto, texto } = useEstadoHorario();
@@ -54,14 +54,18 @@ export function Encabezado() {
         <a
           href="#inicio"
           aria-label="Sonrisa Viva, clínica dental — inicio"
-          className="text-crema no-underline"
+          className="inline-flex min-h-11 items-center text-crema no-underline"
         >
           <Marca />
         </a>
         <nav aria-label="Principal" className="hidden gap-9 text-[15px] lg:flex">
           {SECCIONES.map((s) => (
-            <a key={s.href} href={s.href} className={`text-crema no-underline ${SUBRAYADO}`}>
-              {s.texto}
+            <a
+              key={s.href}
+              href={s.href}
+              className="group/enlace inline-flex min-h-11 items-center text-crema no-underline"
+            >
+              <span className={SUBRAYADO}>{s.texto}</span>
             </a>
           ))}
         </nav>
@@ -78,7 +82,7 @@ export function Encabezado() {
             type="button"
             className="flex size-11 items-center justify-center rounded-md border-[1.5px] border-crema/35 lg:hidden"
             aria-expanded={abierto}
-            aria-controls="menu-movil-v4"
+            aria-controls={abierto ? "menu-movil-v4" : undefined}
             aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
             onClick={() => setAbierto((a) => !a)}
           >
