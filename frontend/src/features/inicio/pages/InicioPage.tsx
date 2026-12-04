@@ -1,8 +1,11 @@
 import { useEffect } from "react";
 import { BarraMovil } from "../components/BarraMovil";
 import { Encabezado } from "../components/Encabezado";
+import { Especialistas } from "../components/Especialistas";
 import { Hero } from "../components/Hero";
 import { Pie } from "../components/Pie";
+import { PrimeraVisita } from "../components/PrimeraVisita";
+import { Tratamientos } from "../components/Tratamientos";
 import { WhatsAppFlotante } from "../components/WhatsAppFlotante";
 
 /** Pide a los buscadores no indexar mientras la portada v4 vive en /v4. */
@@ -28,8 +31,9 @@ export function InicioPage({ vistaPrevia = false }: { vistaPrevia?: boolean }) {
       <Encabezado />
       <main>
         <Hero />
-        <section id="tratamientos" aria-label="Tratamientos" />
-        <section id="especialistas" aria-label="Especialistas" />
+        <Tratamientos />
+        <PrimeraVisita />
+        <Especialistas />
         <section id="preguntas" aria-label="Preguntas frecuentes" />
         <section id="visitanos" aria-label="Visítanos" />
       </main>
