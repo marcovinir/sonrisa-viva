@@ -77,6 +77,14 @@ export const horaLibre = (hh: number, mm = 0, dentistas = [5]) => {
   return { inicio: inicio.toISOString(), fin: fin.toISOString(), dentistas };
 };
 
+/** Próximas horas del hero, vistas desde el jueves 3 de diciembre de 2026 a las 10:00 (CR). */
+export const HORAS_PROXIMAS = [
+  ["2026-12-03T15:15:00-06:00", "2026-12-03T15:45:00-06:00"],
+  ["2026-12-03T16:00:00-06:00", "2026-12-03T16:30:00-06:00"],
+  ["2026-12-04T08:30:00-06:00", "2026-12-04T09:00:00-06:00"],
+  ["2026-12-04T09:15:00-06:00", "2026-12-04T09:45:00-06:00"],
+].map(([inicio, fin]) => ({ inicio, fin, dentistas: [5] }));
+
 export const handlersBase = [
   http.get("/api/v1/auth/yo/", () => new HttpResponse(null, { status: 403 })),
   http.post("/api/v1/auth/logout/", () => new HttpResponse(null, { status: 204 })),
@@ -95,6 +103,7 @@ export const handlersBase = [
       servicio ? DENTISTAS.filter((d) => d.servicios.includes(servicio)) : DENTISTAS,
     );
   }),
+  http.get("/api/v1/disponibilidad/proximas/", () => HttpResponse.json({ horas: HORAS_PROXIMAS })),
   http.get("/api/v1/disponibilidad/dias/", () =>
     HttpResponse.json({ dias: ["2026-03-02", "2026-03-04", "2026-03-09"] }),
   ),
