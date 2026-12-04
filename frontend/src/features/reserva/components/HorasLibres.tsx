@@ -20,7 +20,7 @@ function Grupo({
       <h3 className="m-0 mb-2.5 text-xs font-bold tracking-[2px] text-dorado-texto">
         {nombre.toUpperCase()}
       </h3>
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-2">
         {horas.map((h, i) => {
           const activa = h.inicio === elegida;
           return (
@@ -29,7 +29,7 @@ function Grupo({
               type="button"
               aria-pressed={activa}
               onClick={() => onElegir(h)}
-              className={`animar-in min-h-11 rounded-xl border-[1.5px] text-sm font-semibold transition-[transform,box-shadow,background-color] duration-200 motion-safe:hover:-translate-y-0.5 hover:shadow-[0_10px_20px_-14px_rgba(14,47,56,.6)] ${
+              className={`animar-in min-h-11 rounded-xl border-[1.5px] px-1 text-sm font-semibold whitespace-nowrap tabular-nums transition-[transform,box-shadow,background-color] duration-200 motion-safe:hover:-translate-y-0.5 hover:shadow-[0_10px_20px_-14px_rgba(14,47,56,.6)] ${
                 activa
                   ? "animar-pop border-petroleo bg-petroleo text-white"
                   : "border-[#CFC3AE] bg-white text-tinta"

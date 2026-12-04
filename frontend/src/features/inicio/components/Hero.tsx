@@ -12,7 +12,7 @@ export function Hero() {
 
   return (
     <section id="inicio" className="sobre-noche bg-noche text-crema">
-      <div className="mx-auto grid max-w-[1312px] gap-10 px-4 pt-8 md:px-8 md:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(400px,0.85fr)] lg:gap-12 xl:gap-16 lg:px-16">
+      <div className="mx-auto grid max-w-[1312px] grid-cols-[minmax(0,1fr)] gap-10 px-4 pt-8 md:px-8 md:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(400px,0.85fr)] lg:gap-12 xl:gap-16 lg:px-16">
         <div className="flex flex-col gap-5 md:gap-7">
           <span className="animar-entrada text-xs font-semibold tracking-[2.5px] text-coral md:text-[13px] md:tracking-[3px]">
             ODONTOLOGÍA SIN PRISA · SAN JOSÉ
