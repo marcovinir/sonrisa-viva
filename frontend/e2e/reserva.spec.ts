@@ -1,27 +1,22 @@
 import { expect, test } from "@playwright/test";
 
-test("reserva completa de principio a fin", async ({ page }) => {
+test("reserva completa desde la hora del hero", async ({ page }) => {
   const correo = `e2e+${Date.now()}@sonrisaviva.test`;
-  await page.goto("/reservar");
+  await page.goto("/");
 
-  await page.getByRole("button", { name: "Elegir Limpieza dental" }).click();
-  await page.getByText("Cualquiera disponible").click();
+  // La tarjeta del hero: elegir el servicio y tocar la primera hora libre real.
+  const tarjeta = page.getByRole("region", { name: "Reserva en línea" });
+  const select = tarjeta.getByLabel("Servicio");
+  const limpieza = await select
+    .locator("option", { hasText: "Limpieza dental" })
+    .getAttribute("value");
+  await select.selectOption(limpieza!);
+  const hora = tarjeta.getByRole("link", { name: /^Reservar .* a las / }).first();
+  await expect(hora).toHaveAttribute("href", new RegExp(`servicio=${limpieza}&`));
+  await hora.click();
 
-  // Primer día con horas libres; si este mes ya no tiene, el siguiente.
-  const libres = page.locator("button[data-dia]:not([aria-disabled])");
-  await page.locator("button[data-dia]").first().waitFor();
-  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
-  if ((await libres.count()) === 0) {
-    await page.getByRole("button", { name: "Mes siguiente" }).click();
-    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
-  }
-  await libres.first().click();
-
-  const hora = page.locator('[role="group"] button[aria-pressed="false"]').filter({
-    hasText: /\d:\d\d [ap]\. m\./,
-  });
-  await hora.first().click();
-
+  // Abre directo en «Tus datos».
+  await expect(page).toHaveURL(/\/reservar\?servicio=.*&dentista=cualquiera&fecha=.*&inicio=/);
   await page.getByLabel("Nombre").fill("Prueba");
   await page.getByLabel("Apellidos").fill("Extremo a Extremo");
   await page.getByLabel("Correo electrónico").fill(correo);
