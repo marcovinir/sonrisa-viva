@@ -103,6 +103,27 @@ def disponibilidad(
     return _calcular(servicio, [fecha], dentista, excluir_cita, duracion)[fecha]
 
 
+DIAS_PROXIMAS = 14  # cuántos días mira el hero (hoy incluido)
+_TRAMO_PROXIMAS = 7  # días por consulta: pocas consultas sin calcular dos semanas de más
+
+
+def proximas_horas(
+    servicio: Servicio, cantidad: int, dentista: Dentista | None = None
+) -> list[HoraLibre]:
+    """Las primeras `cantidad` horas libres desde hoy, con las mismas reglas que la reserva."""
+    hoy = reglas.hoy()
+    horas: list[HoraLibre] = []
+    for desde in range(0, DIAS_PROXIMAS, _TRAMO_PROXIMAS):
+        hasta = min(desde + _TRAMO_PROXIMAS, DIAS_PROXIMAS)
+        dias = [hoy + timedelta(days=n) for n in range(desde, hasta)]
+        por_dia = _calcular(servicio, dias, dentista)
+        for dia in dias:
+            horas.extend(por_dia[dia])
+            if len(horas) >= cantidad:
+                return horas[:cantidad]
+    return horas
+
+
 def dias_con_disponibilidad(
     servicio: Servicio, desde: date, hasta: date, dentista: Dentista | None = None
 ) -> list[date]:
