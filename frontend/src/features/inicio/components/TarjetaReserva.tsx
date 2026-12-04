@@ -107,7 +107,7 @@ export function TarjetaReserva() {
           value={servicioId ?? ""}
           disabled={!servicios.data?.length}
           onChange={(e) => setElegido(Number(e.target.value))}
-          className="min-h-[52px] rounded-md border-[1.5px] border-noche bg-white px-3.5 text-base font-medium text-noche disabled:opacity-60"
+          className="min-h-[52px] w-full min-w-0 rounded-md border-[1.5px] border-noche bg-white px-3.5 text-base font-medium text-noche disabled:opacity-60"
         >
           {servicios.data?.map((s) => (
             <option key={s.id} value={s.id}>
