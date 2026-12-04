@@ -4,7 +4,7 @@
 
 Sitio de una **clínica dental ficticia** hecho como proyecto de portafolio:
 
-- **Para pacientes:** una web donde se conoce la clínica y se **agenda una cita con disponibilidad real**, sin crear cuenta. Llega un correo con un enlace para cambiarla o cancelarla.
+- **Para pacientes:** una web pensada para **agendar primero**: la portada muestra las **próximas horas libres reales** y un clic lleva directo a «Tus datos», sin crear cuenta. Llega un correo con un enlace para cambiar o cancelar la cita.
 - **Para el personal:** un **panel propio en `/panel`** con agenda semanal, citas, servicios, dentistas, usuarios y reportes, con permisos por rol (admin y dentista).
 
 ![Página principal](docs/capturas/landing.png)
@@ -33,7 +33,12 @@ Sitio de una **clínica dental ficticia** hecho como proyecto de portafolio:
 ## Qué hace
 
 **Web pública**
-- Landing de una sola página: inicio, quiénes somos, servicios con ilustración y precio, equipo, testimonios y contacto.
+- **Portada «Editorial nocturna»** (azul tinta, crema y coral; Fraunces e Inter), diseñada para reservar primero:
+  - **Tarjeta de reserva en el hero** con las 4 próximas horas libres reales del servicio elegido. Se refresca cada minuto y al volver a la pestaña.
+  - «Agendar cita» siempre a mano: separado en el encabezado y, en el teléfono, en una barra fija abajo junto a WhatsApp.
+  - Tratamientos con precio y filtro por categoría, primera visita, especialistas, testimonios, 7 preguntas frecuentes, mapa (OpenStreetMap) con horario y «abierto ahora», y un llamado final con la primera hora libre.
+  - **WhatsApp** con el mensaje ya escrito.
+  - Animaciones de entrada escalonadas que respetan «reducir movimiento».
 - **Reserva en 4 pasos:** servicio → dentista (o «cualquiera disponible») → día y hora → datos.
   - Solo se ofrecen horas en las que la cita **cabe completa** dentro del horario del dentista, sin chocar con otras citas ni con bloqueos.
   - Se puede reservar desde 2 horas hasta 60 días antes.
@@ -104,15 +109,18 @@ En el backend cada app (`cuentas`, `clinica`, `citas`, `reportes`) se separa en:
   - Objetivos táctiles de 44 px o más y foco visible con contraste de 3:1 o más.
   - Animaciones solo con `prefers-reduced-motion: no-preference`.
   - Diálogos nativos (`<dialog>`), pestañas con flechas y tablas `sr-only` en los gráficos.
-- **Carga por sección.** Cada sección del panel se carga con `React.lazy`. La web pública no descarga el panel ni Recharts: 132 kB en lugar de 313 kB (gzip).
+- **Carga por sección.** Cada sección del panel se carga con `React.lazy`. La web pública no descarga el panel ni Recharts: unos 135 kB (gzip) en lugar de más de 310 kB.
+- **Las horas del hero salen del mismo cálculo que la reserva.** `GET /disponibilidad/proximas/` reutiliza la función de disponibilidad de `/reservar` (horario, citas, bloqueos y 2 h de anticipación) en tramos de 7 días. Así la portada nunca ofrece una hora que la reserva rechace.
+- **Tema con alcance.** La identidad nueva vive en la clase `.tema-publico`, que redefine los tokens de Tailwind v4 solo en las páginas del paciente. Los componentes compartidos toman la paleta sin duplicarse y el panel queda igual.
+- **Rediseño sin dejar producción a medias.** La portada nueva se armó en una ruta oculta (`/v4`, con `noindex`) a lo largo de varios PR; un solo PR final la pasó a `/`.
 
 ## Pruebas
 
 | Suite | Cantidad | Comando |
 |---|---|---|
-| Backend (pytest) | 199 | `pytest -q` en `backend/` |
-| Frontend (Vitest) | 161 | `npm test` en `frontend/` |
-| E2E (Playwright) | 3: reserva completa, login con recarga de ruta, permisos de la dentista | `npm run e2e` en `frontend/` |
+| Backend (pytest) | 212 | `pytest -q` en `backend/` |
+| Frontend (Vitest) | 230 | `npm test` en `frontend/` |
+| E2E (Playwright) | 5: reserva completa desde una hora del hero, login con recarga de ruta, permisos de la dentista, portada sin desborde a 390 px y horas en una línea | `npm run e2e` en `frontend/` |
 
 CI (GitHub Actions) corre las tres en cada PR, junto con `ruff`, `oxlint`, Prettier, el build y `manage.py check --deploy` con los settings de producción. `main` está protegida: todo entra por PR.
 
@@ -141,6 +149,9 @@ En local los correos se imprimen en la consola del backend.
 ## Limitaciones conocidas
 
 - **La clínica es ficticia:** los datos, los dentistas y los testimonios son de ejemplo.
+  - Las **fotos están generadas con IA** (ChatGPT y Gemini).
+  - El **mapa** apunta al parque Francia, un lugar público, y el teléfono es ficticio, sin enlace `tel:`.
+  - **WhatsApp no tiene número:** abre la app con el mensaje escrito para elegir el contacto. Se puede fijar uno con `VITE_WHATSAPP_NUMERO`.
 - **Sin cuenta de paciente:** la gestión de la cita es solo por el enlace del correo.
 - **Supabase gratis se pausa tras ~7 días sin uso.** El resembrado de lunes y jueves lo evita; si se detuviera, hay que reactivar el proyecto en Supabase.
 - **Arranque en frío:** la primera petición tras un rato sin uso puede tardar un par de segundos (función serverless).
@@ -148,11 +159,13 @@ En local los correos se imprimen en la consola del backend.
 ## Documentación
 
 - [Diseño](docs/superpowers/specs/2026-11-19-sonrisa-viva-design.md)
-- [Mockups v3](https://claude.ai/artifact/6ok1WwMMhQtc7DVAstBLS6)
+- [Diseño de la web pública v4](docs/superpowers/specs/2026-12-03-web-publica-v4-design.md)
+- [Mockups v3](https://claude.ai/artifact/6ok1WwMMhQtc7DVAstBLS6) · [Mockups v4](https://claude.ai/artifact/W8GZYQvAmcDbM4ALstafjU)
 - Planes de implementación:
   - [1 — Cimientos](docs/superpowers/plans/2026-11-19-plan-1-cimientos.md)
   - [2 — Backend de negocio](docs/superpowers/plans/2026-11-19-plan-2-backend-negocio.md)
   - [3 — Frontend público](docs/superpowers/plans/2026-11-19-plan-3-frontend-publico.md)
   - [4 — Panel](docs/superpowers/plans/2026-11-20-plan-4-panel.md)
   - [5 — Despliegue](docs/superpowers/plans/2026-11-20-plan-5-despliegue.md)
+  - [6 — Web pública v4](docs/superpowers/plans/2026-12-03-plan-6-web-v4.md)
 - Hoja de ruta: [issue #1](https://github.com/marcovinir/sonrisa-viva/issues/1)
