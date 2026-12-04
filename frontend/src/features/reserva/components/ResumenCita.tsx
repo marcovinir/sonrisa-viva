@@ -25,7 +25,7 @@ export function ResumenCitaMovil({
     ? `${fechaLarga(inicio).replace(/^./, (c) => c.toUpperCase())}, ${hora(inicio)}`
     : "Sin elegir";
   return (
-    <details className="group mb-6 rounded-2xl bg-tinta text-marfil">
+    <details className="sobre-noche group mb-6 rounded-2xl bg-tinta text-marfil">
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
         <span>{servicio ? `Tu cita: ${servicio.nombre}` : "Tu cita"}</span>
         <span className="flex items-center gap-2 text-arena-claro">
@@ -66,7 +66,7 @@ export function ResumenCita({
   return (
     <aside
       aria-label="Resumen de tu cita"
-      className="animar-entrada flex flex-col gap-4 rounded-[22px] bg-tinta p-7 text-marfil lg:sticky lg:top-6"
+      className="sobre-noche animar-entrada flex flex-col gap-4 rounded-[22px] bg-tinta p-7 text-marfil lg:sticky lg:top-6"
       style={{ ["--retraso" as string]: "220ms" }}
     >
       <h2 className="m-0 font-serif text-[28px] font-medium">Tu cita</h2>

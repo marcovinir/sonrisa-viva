@@ -34,3 +34,9 @@
 .tema-publico .sobre-noche:focus-visible {
   outline-color: var(--color-coral-claro);
 }
+/* Lo claro dentro de una sección oscura (la tarjeta de reserva del hero): otra vez terracota.
+   Va después de .sobre-noche para ganarle con la misma especificidad. */
+.tema-publico .sobre-crema :focus-visible,
+.tema-publico .sobre-crema:focus-visible {
+  outline-color: var(--color-terracota);
+}
