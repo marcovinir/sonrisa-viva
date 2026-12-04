@@ -3,9 +3,13 @@ import { BarraMovil } from "../components/BarraMovil";
 import { Encabezado } from "../components/Encabezado";
 import { Especialistas } from "../components/Especialistas";
 import { Hero } from "../components/Hero";
+import { LlamadoFinal } from "../components/LlamadoFinal";
 import { Pie } from "../components/Pie";
+import { Preguntas } from "../components/Preguntas";
 import { PrimeraVisita } from "../components/PrimeraVisita";
+import { Testimonios } from "../components/Testimonios";
 import { Tratamientos } from "../components/Tratamientos";
+import { Visitanos } from "../components/Visitanos";
 import { WhatsAppFlotante } from "../components/WhatsAppFlotante";
 
 /** Pide a los buscadores no indexar mientras la portada v4 vive en /v4. */
@@ -34,8 +38,10 @@ export function InicioPage({ vistaPrevia = false }: { vistaPrevia?: boolean }) {
         <Tratamientos />
         <PrimeraVisita />
         <Especialistas />
-        <section id="preguntas" aria-label="Preguntas frecuentes" />
-        <section id="visitanos" aria-label="Visítanos" />
+        <Testimonios />
+        <Preguntas />
+        <Visitanos />
+        <LlamadoFinal />
       </main>
       <Pie />
       <BarraMovil />
