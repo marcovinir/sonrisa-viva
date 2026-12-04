@@ -109,6 +109,12 @@ class ConsultaDisponibilidadSerializer(serializers.Serializer):
     dentista = serializers.IntegerField(required=False)
 
 
+class ConsultaProximasSerializer(serializers.Serializer):
+    servicio = serializers.IntegerField()
+    cantidad = serializers.IntegerField(min_value=1, max_value=8, default=4)
+    dentista = serializers.IntegerField(required=False)
+
+
 class ConsultaDiasSerializer(serializers.Serializer):
     servicio = serializers.IntegerField()
     desde = serializers.DateField()

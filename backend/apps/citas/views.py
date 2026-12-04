@@ -11,6 +11,7 @@ from .models import Cita
 from .serializers import (
     ConsultaDiasSerializer,
     ConsultaDisponibilidadSerializer,
+    ConsultaProximasSerializer,
     HoraLibreSerializer,
     ReprogramarSerializer,
     ReservaSerializer,
@@ -46,6 +47,18 @@ class DisponibilidadView(PublicoMixin, APIView):
                 "horas": HoraLibreSerializer(horas, many=True).data,
             }
         )
+
+
+class ProximasView(PublicoMixin, APIView):
+    """Las primeras horas libres desde hoy (tarjeta de reserva de la portada)."""
+
+    def get(self, request):
+        consulta = ConsultaProximasSerializer(data=request.query_params)
+        consulta.is_valid(raise_exception=True)
+        datos = consulta.validated_data
+        servicio, dentista, existe = _servicio_y_dentista(datos)
+        horas = selectors.proximas_horas(servicio, datos["cantidad"], dentista) if existe else []
+        return Response({"horas": HoraLibreSerializer(horas, many=True).data})
 
 
 class ReservaView(APIView):
