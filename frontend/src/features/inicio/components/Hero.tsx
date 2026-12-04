@@ -1,50 +1,10 @@
-import { useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { useServicios } from "../../../shared/api/catalogo";
 import { colones } from "../../../shared/lib/formato";
+import { FotoArco } from "./FotoArco";
 import { TarjetaReserva } from "./TarjetaReserva";
 
 const retraso = (ms: number) => ({ "--retraso": `${ms}ms` }) as CSSProperties;
-
-/** Foto en arco; mientras no exista el archivo se ve un marcador del mismo tamaño. */
-export function FotoArco({
-  src,
-  alt,
-  ancho,
-  alto,
-  className = "",
-  prioridad = false,
-}: {
-  src: string;
-  alt: string;
-  ancho: number;
-  alto: number;
-  className?: string;
-  prioridad?: boolean;
-}) {
-  const [fallo, setFallo] = useState(false);
-  if (fallo) {
-    return (
-      <div
-        role="img"
-        aria-label={alt}
-        className={`bg-[repeating-linear-gradient(135deg,#22335A_0,#22335A_10px,#1B2A4B_10px,#1B2A4B_20px)] ${className}`}
-        style={{ aspectRatio: `${ancho} / ${alto}` }}
-      />
-    );
-  }
-  return (
-    <img
-      src={src}
-      alt={alt}
-      width={ancho}
-      height={alto}
-      loading={prioridad ? "eager" : "lazy"}
-      fetchPriority={prioridad ? "high" : "auto"}
-      onError={() => setFallo(true)}
-      className={`h-auto w-full object-cover ${className}`}
-    />
-  );
-}
 
 export function Hero() {
   const { data } = useServicios();
@@ -78,6 +38,7 @@ export function Hero() {
               ancho={840}
               alto={500}
               prioridad
+              tono="oscuro"
               className="rounded-t-[140px] rounded-b-md"
             />
           </div>
