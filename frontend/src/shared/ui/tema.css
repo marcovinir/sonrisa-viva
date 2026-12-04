@@ -1,0 +1,36 @@
+/*
+ * Tema de la web pública v4 («Editorial nocturna»). Redefine los tokens de Tailwind solo
+ * dentro de .tema-publico: los componentes compartidos (Boton, Chip, Campo) toman la paleta
+ * nueva sin cambiar su código y el panel sigue igual. Correspondencia en el spec, §4.
+ */
+.tema-publico {
+  --color-tinta: var(--color-noche);
+  --color-petroleo: var(--color-noche);
+  --color-arena: var(--color-coral);
+  --color-arena-claro: var(--color-coral-claro);
+  --color-dorado-texto: var(--color-terracota);
+  --color-marfil: var(--color-crema);
+  --color-panel: var(--color-arena-suave);
+  --color-borde: var(--color-linea);
+  --color-texto-2: var(--color-gris-calido);
+  --color-texto-3: var(--color-gris-calido);
+  --font-serif: var(--font-titulo);
+  --font-sans: var(--font-texto);
+
+  --boton-fondo: var(--color-coral);
+  --boton-texto: var(--color-noche);
+  --boton-radio: 6px;
+
+  background: var(--color-crema);
+  color: var(--color-noche);
+  font-family: var(--font-texto);
+}
+
+/* Foco: terracota sobre crema; coral claro en las secciones oscuras (.sobre-noche). */
+.tema-publico :focus-visible {
+  outline-color: var(--color-terracota);
+}
+.tema-publico .sobre-noche :focus-visible,
+.tema-publico .sobre-noche:focus-visible {
+  outline-color: var(--color-coral-claro);
+}
