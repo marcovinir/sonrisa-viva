@@ -13,5 +13,7 @@ export function useProximasHoras(servicioId: number | null, cantidad = 4) {
       }),
     select: (r) => r.horas,
     refetchInterval: 60_000,
+    // Al volver a la pestaña, siempre: las horas pueden haberse tomado o quedado en el pasado.
+    refetchOnWindowFocus: "always",
   });
 }

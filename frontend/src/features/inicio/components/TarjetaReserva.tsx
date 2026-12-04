@@ -30,7 +30,8 @@ export function TarjetaReserva() {
 
   const sinServicios = servicios.isSuccess && servicios.data.length === 0;
   const cargando = servicios.isPending || (servicioId !== null && horas.isPending);
-  const fallo = servicios.isError || horas.isError;
+  // Si falla un refresco en segundo plano, se quedan las horas que ya había.
+  const fallo = servicios.isError || (horas.isError && !horas.data);
 
   let contenido;
   if (sinServicios) {
@@ -92,7 +93,7 @@ export function TarjetaReserva() {
   return (
     <section
       aria-label="Reserva en línea"
-      className="flex flex-col gap-5 rounded-lg bg-crema p-5 text-noche shadow-[0_30px_60px_-30px_rgba(0,0,0,.55)] md:gap-6 md:p-9"
+      className="sobre-crema flex flex-col gap-5 rounded-lg bg-crema p-5 text-noche shadow-[0_30px_60px_-30px_rgba(0,0,0,.55)] md:gap-6 md:p-9"
     >
       <div className="flex flex-col gap-1.5">
         <span className="text-xs font-bold tracking-[2px] text-terracota">RESERVA EN LÍNEA</span>
