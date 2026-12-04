@@ -196,4 +196,6 @@ APELLIDOS = [
 TOTAL_PACIENTES = 60
 TOTAL_CITAS = 200
 DIAS_HACIA_ATRAS = 180
+CITAS_FUTURAS = 40  # confirmadas, de hoy a 13 días adelante (la agenda de la demo)
+DIAS_HACIA_ADELANTE = 14
 PESOS_ESTADO = {"completada": 75, "no_asistio": 10, "cancelada": 15}
