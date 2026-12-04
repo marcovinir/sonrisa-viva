@@ -1,9 +1,11 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { http, HttpResponse } from "msw";
 import { renderEn } from "../../test/render";
+import { servidor } from "../../test/servidor";
 
-const RAIZ = "/v4";
+const RAIZ = "/";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -16,14 +18,9 @@ describe("Portada v4: base", () => {
     expect(container.querySelector(".tema-publico")).not.toBeNull();
   });
 
-  it("la vista previa lleva noindex y lo quita al salir", async () => {
-    const { unmount } = renderEn(RAIZ);
+  it("la portada ya no es vista previa: sin noindex", async () => {
+    renderEn(RAIZ);
     await screen.findByRole("banner");
-    expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute(
-      "content",
-      "noindex",
-    );
-    unmount();
     expect(document.head.querySelector('meta[name="robots"]')).toBeNull();
   });
 
@@ -109,9 +106,28 @@ describe("Portada v4: base", () => {
     expect(container.querySelector('a[href^="tel:"]')).toBeNull();
   });
 
-  it("/ sigue mostrando la portada v3 hasta el cambio", async () => {
-    const { container } = renderEn("/");
-    expect(await screen.findAllByRole("link", { name: "Agenda tu cita" })).not.toHaveLength(0);
+  it.each(["/reservar", "/reservar/confirmada", "/cita/token-de-prueba", "/no-existe"])(
+    "%s también usa el tema del paciente",
+    async (ruta) => {
+      servidor.use(
+        http.get("/api/v1/citas/gestion/:token/", () =>
+          HttpResponse.json({ detalle: "No encontramos la cita.", campos: {} }, { status: 404 }),
+        ),
+      );
+      const { container } = renderEn(ruta);
+      await screen.findAllByRole("heading");
+      expect(container.querySelector(".tema-publico")).not.toBeNull();
+    },
+  );
+
+  it("/v4 ya no existe y el panel no usa el tema del paciente", async () => {
+    const v4 = renderEn("/v4");
+    expect(
+      await screen.findByRole("heading", { name: /no encontramos esta página/i }),
+    ).toBeInTheDocument();
+    v4.unmount();
+    const { container } = renderEn("/panel/login");
+    await screen.findByRole("heading", { name: /iniciar sesión/i });
     expect(container.querySelector(".tema-publico")).toBeNull();
   });
 });

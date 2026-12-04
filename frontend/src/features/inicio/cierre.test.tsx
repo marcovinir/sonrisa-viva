@@ -26,7 +26,7 @@ describe("Testimonios", () => {
   const citaVisible = (s: HTMLElement) => s.querySelector("blockquote")!.textContent;
 
   it("cambia con los botones, da la vuelta y lo anuncia", async () => {
-    renderEn("/v4");
+    renderEn("/");
     const s = await region();
     const vivo = s.querySelector('[aria-live="polite"]')!;
     expect(vivo).not.toBeNull();
@@ -43,7 +43,7 @@ describe("Testimonios", () => {
   it("no avanza solo", async () => {
     vi.useRealTimers();
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    renderEn("/v4");
+    renderEn("/");
     const s = await region();
     const primera = citaVisible(s);
     vi.advanceTimersByTime(10_000);
@@ -53,7 +53,7 @@ describe("Testimonios", () => {
 
 describe("Preguntas frecuentes", () => {
   it("son las 7 del spec, en acordeón", async () => {
-    renderEn("/v4");
+    renderEn("/");
     const s = seccion("preguntas");
     await within(s).findByText(PREGUNTAS[0].pregunta);
     expect(PREGUNTAS).toHaveLength(7);
@@ -67,7 +67,7 @@ describe("Preguntas frecuentes", () => {
   });
 
   it("el precio de la primera visita sale del servicio «Valoración general»", async () => {
-    renderEn("/v4");
+    renderEn("/");
     const s = seccion("preguntas");
     await waitFor(() =>
       expect(s.textContent).toContain(
@@ -77,7 +77,7 @@ describe("Preguntas frecuentes", () => {
   });
 
   it("ofrece WhatsApp para otras dudas", async () => {
-    renderEn("/v4");
+    renderEn("/");
     const s = seccion("preguntas");
     const wa = await within(s).findByRole("link", { name: "Escribir por WhatsApp" });
     expect(wa.getAttribute("href")).toMatch(/^https:\/\/wa\.me\//);
@@ -87,7 +87,7 @@ describe("Preguntas frecuentes", () => {
 
 describe("Visítanos", () => {
   it("tiene dirección, horario, teléfono ficticio sin enlace y el estado de hoy", async () => {
-    renderEn("/v4");
+    renderEn("/");
     const s = seccion("visitanos");
     await within(s).findByRole("heading", { level: 2 });
     const dl = s.querySelector("dl")!;
@@ -99,7 +99,7 @@ describe("Visítanos", () => {
   });
 
   it("el mapa es de OpenStreetMap, perezoso y con título; «Cómo llegar» abre aparte", async () => {
-    renderEn("/v4");
+    renderEn("/");
     const s = seccion("visitanos");
     const mapa = await within(s).findByTitle("Mapa de la ubicación de Sonrisa Viva");
     expect(mapa.tagName).toBe("IFRAME");
@@ -120,7 +120,7 @@ describe("Llamado final", () => {
     )!;
 
   it("usa la primera hora libre real", async () => {
-    renderEn("/v4");
+    renderEn("/");
     const s = await llamado();
     await waitFor(() =>
       expect(s.textContent).toContain("Hay una hora libre hoy a las 3:15 p. m. ¿Es tuya?"),
@@ -135,7 +135,7 @@ describe("Llamado final", () => {
     servidor.use(
       http.get("/api/v1/disponibilidad/proximas/", () => HttpResponse.json({ horas: [] })),
     );
-    renderEn("/v4");
+    renderEn("/");
     expect(
       await screen.findByRole("heading", { name: "Reserva tu próxima cita en un minuto" }),
     ).toBeInTheDocument();

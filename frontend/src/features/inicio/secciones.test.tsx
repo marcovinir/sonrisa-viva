@@ -11,7 +11,7 @@ const seccion = (id: string) => document.getElementById(id)!;
 
 describe("Tratamientos", () => {
   it("lista los servicios con duración, precio y su enlace para reservar", async () => {
-    renderEn("/v4");
+    renderEn("/");
     const s = seccion("tratamientos");
     const enlace = await within(s).findByRole("link", { name: "Reservar Valoración general" });
     expect(enlace).toHaveAttribute("href", "/reservar?servicio=11");
@@ -20,7 +20,7 @@ describe("Tratamientos", () => {
   });
 
   it("filtra por categoría con chips", async () => {
-    renderEn("/v4");
+    renderEn("/");
     const s = seccion("tratamientos");
     await within(s).findByRole("heading", { name: "Limpieza dental" });
     const nombres = ["Todos", ...CATEGORIAS.map((c) => c.nombre)];
@@ -48,7 +48,7 @@ describe("Tratamientos", () => {
       slug: `servicio-${i + 1}`,
     }));
     servidor.use(http.get("/api/v1/servicios/", () => HttpResponse.json(muchos)));
-    renderEn("/v4");
+    renderEn("/");
     const s = seccion("tratamientos");
     await within(s).findByRole("heading", { name: "Servicio 1" });
     expect(within(s).getAllByRole("heading", { level: 3 })).toHaveLength(6);
@@ -60,7 +60,7 @@ describe("Tratamientos", () => {
 
 describe("Primera visita", () => {
   it("son tres pasos en orden", async () => {
-    renderEn("/v4");
+    renderEn("/");
     const titulo = await screen.findByRole("heading", { name: "Tres pasos, sin letra pequeña." });
     const lista = titulo.closest("section")!.querySelector("ol")!;
     expect(
@@ -73,7 +73,7 @@ describe("Primera visita", () => {
 
 describe("Especialistas", () => {
   it("cada especialista tiene su tratamiento, especialidad y el enlace a sus horas", async () => {
-    renderEn("/v4");
+    renderEn("/");
     const s = seccion("especialistas");
     expect(
       await within(s).findByRole("heading", { name: "Dra. Laura Vargas Rojas" }),
@@ -88,7 +88,7 @@ describe("Especialistas", () => {
   });
 
   it("si la foto no carga o no hay, muestra las iniciales", async () => {
-    renderEn("/v4");
+    renderEn("/");
     const s = seccion("especialistas");
     const foto = await within(s).findByRole("img", { name: "Retrato de Dra. Laura Vargas Rojas" });
     expect(foto.tagName).toBe("IMG");

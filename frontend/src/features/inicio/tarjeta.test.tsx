@@ -19,7 +19,7 @@ afterEach(() => {
 
 describe("Tarjeta de reserva del hero", () => {
   it("elige el primer servicio y muestra las 4 próximas horas con su enlace", async () => {
-    renderEn("/v4");
+    renderEn("/");
     const t = await tarjeta();
     const horas = await within(t).findAllByRole("link", { name: /^Reservar .* a las / });
     expect(within(t).getByLabelText("Servicio")).toHaveDisplayValue(
@@ -46,7 +46,7 @@ describe("Tarjeta de reserva del hero", () => {
         return HttpResponse.json({ horas: HORAS_PROXIMAS });
       }),
     );
-    renderEn("/v4");
+    renderEn("/");
     const t = await tarjeta();
     await within(t).findAllByRole("link", { name: /^Reservar / });
     await userEvent.selectOptions(within(t).getByLabelText("Servicio"), "12");
@@ -69,7 +69,7 @@ describe("Tarjeta de reserva del hero", () => {
         return HttpResponse.json({ horas: [] });
       }),
     );
-    renderEn("/v4");
+    renderEn("/");
     const t = await tarjeta();
     expect(within(t).getByTestId("horas")).toHaveAttribute("aria-busy", "true");
     await new Promise((r) => setTimeout(r, 50));
@@ -78,7 +78,7 @@ describe("Tarjeta de reserva del hero", () => {
 
   it("sin servicios publicados lo dice", async () => {
     servidor.use(http.get("/api/v1/servicios/", () => HttpResponse.json([])));
-    renderEn("/v4");
+    renderEn("/");
     const t = await tarjeta();
     expect(await within(t).findByText("Pronto publicaremos los servicios")).toBeInTheDocument();
   });
@@ -87,7 +87,7 @@ describe("Tarjeta de reserva del hero", () => {
     servidor.use(
       http.get("/api/v1/disponibilidad/proximas/", () => HttpResponse.json({ horas: [] })),
     );
-    renderEn("/v4");
+    renderEn("/");
     const t = await tarjeta();
     expect(
       await within(t).findByText("No quedan horas para este servicio en las próximas dos semanas"),
@@ -104,7 +104,7 @@ describe("Tarjeta de reserva del hero", () => {
           : HttpResponse.json({ horas: HORAS_PROXIMAS }),
       ),
     );
-    renderEn("/v4");
+    renderEn("/");
     const t = await tarjeta();
     expect(await within(t).findByText("No pudimos cargar las horas")).toBeInTheDocument();
     fallar = false;
@@ -113,7 +113,7 @@ describe("Tarjeta de reserva del hero", () => {
   });
 
   it("el hero muestra el precio de la valoración más barata", async () => {
-    renderEn("/v4");
+    renderEn("/");
     const hero = document.getElementById("inicio")!;
     // colones() usa un espacio fino que el normalizador de Testing Library cambia: se compara el texto tal cual.
     await waitFor(() =>
