@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { BarraMovil } from "../components/BarraMovil";
 import { Encabezado } from "../components/Encabezado";
+import { Hero } from "../components/Hero";
 import { Pie } from "../components/Pie";
 import { WhatsAppFlotante } from "../components/WhatsAppFlotante";
 
@@ -26,12 +27,7 @@ export function InicioPage({ vistaPrevia = false }: { vistaPrevia?: boolean }) {
     <div className="tema-publico min-h-screen pb-[88px] md:pb-0">
       <Encabezado />
       <main>
-        <section id="inicio" className="sobre-noche bg-noche px-4 py-24 text-crema md:px-16">
-          <h1 className="m-0 font-titulo text-[42px] font-normal md:text-[88px]">
-            Una sonrisa <em className="font-semibold text-coral-claro">bien cuidada</em> empieza con
-            una hora que te sirva.
-          </h1>
-        </section>
+        <Hero />
         <section id="tratamientos" aria-label="Tratamientos" />
         <section id="especialistas" aria-label="Especialistas" />
         <section id="preguntas" aria-label="Preguntas frecuentes" />
